@@ -3,7 +3,6 @@
 # NECESSARY IMPORTS
 import csv
 import os
-from math import comb
 import numpy as np
 
 # SETUP
@@ -31,6 +30,8 @@ weight = np.array([electoral_votes[i] for i in states])
 # n
 n = 51
 
+# SAMPLING
+
 # function to randomly simulate 300,000 or specified # permutations, as it would be impossible to list all 51!
 def ec_simulation(trials=300000):
     # initialize random number generator
@@ -50,6 +51,42 @@ def ec_simulation(trials=300000):
         pivots[order[first]] +=1
     # return the number of pivots each state had divided by the number of permutations for a % voting power value
     return pivots/trials
+
+
+# CALCULATE POWER PER CITIZEN
+state_pop = {}
+# get a dictionary with the population of each state
+if os.path.exists("populations.csv"):
+    with open("populations.csv") as f:
+        for row in csv.DictReader(f):
+            state_pop[row["state"]] = float(row["population"])
+
+# tally total population from sum of all state populations
+total_population = sum(state_pop.values())
+
+# OUTPUT
+
+# run a simulation
+simulation = ec_simulation()
+# empty dictionary for power values
+power_per_citizen = {}
+
+# for loop that calculates power per citizen for every state
+for i in range(0, len(states)):
+    # this formula takes a states calculated power value and divides among state population, then multiplies by total population
+    # which means that, supposedly, if every person in every state had equal power, each citizen would have 1.0 voting power
+    power_per_citizen[states[i]] = (simulation[i]/list(state_pop.values())[i])*total_population
+
+# put keys and values in lists
+keys_list = list(power_per_citizen.keys())
+values_list = list(power_per_citizen.values())
+# for loop for formatted output, prints state and citizen voting power scaled
+for i in range(0, len(keys_list)):
+    print(f"{keys_list[i]}: {values_list[i]:.3f}")
+
+
+
+
 
 
 
