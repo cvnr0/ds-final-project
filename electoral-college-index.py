@@ -45,7 +45,7 @@ def ec_simulation(trials=300000):
         order = rng.permutation(n)
         # counts up the total of electoral votes cast based on this order
         totals = np.cumsum(weight[order])
-        # looks into the array and finds the first element where the total is less than 270 and the next is greater
+        # looks into the array and finds the first element where the total is greater than 270
         first = np.searchsorted(totals, quota)
         # increments pivot list for the state that has the pivot in this trial
         pivots[order[first]] +=1
@@ -69,7 +69,12 @@ total_population = sum(state_pop.values())
 # run a simulation
 simulation = ec_simulation()
 # empty dictionary for power values
+power_per_state = {}
 power_per_citizen = {}
+
+# dictionary of every state and their power index
+for i in range(0, len(states)):
+    power_per_state[states[i]] = simulation[i]
 
 # for loop that calculates power per citizen for every state
 for i in range(0, len(states)):
@@ -80,9 +85,22 @@ for i in range(0, len(states)):
 # put keys and values in lists
 keys_list = list(power_per_citizen.keys())
 values_list = list(power_per_citizen.values())
-# for loop for formatted output, prints state and citizen voting power scaled
+
+keys_list2 = list(power_per_state.keys())
+values_list2 = list(power_per_state.values())
+
+# formatted output, print state power index and citizen voting power scaled
+print("STATE POWER INDEX")
+for i in range(0, len(keys_list2)):
+    print(f"{keys_list2[i]}: {values_list2[i]:.3f}")
+
+print("\nCITIZEN VOTING POWER")
 for i in range(0, len(keys_list)):
     print(f"{keys_list[i]}: {values_list[i]:.3f}")
+
+
+
+
 
 
 
